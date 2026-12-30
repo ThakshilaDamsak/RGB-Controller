@@ -1320,13 +1320,15 @@ class TriggersPage(FormPage):
             c.toggled.connect(self.changed)
             self.body.addWidget(check_row(c, desc))
         self.body.addSpacing(4)
-        self.body.addWidget(wrap_label("Ignore progress notifications from these apps:"))
-        self.ign_notif = StringList("app name, e.g. Spotify")
+        self.body.addWidget(wrap_label("Ignore progress from these apps (notifications and taskbar progress):"))
+        self.ign_notif = StringList("app name/uri substring, e.g. Spotify, haruna")
         self.ign_notif.changed.connect(self.changed)
         self.body.addWidget(self.ign_notif)
         self.body.addWidget(hint("Terminal jobs (pacman, paru, cachyos-rate-mirrors...) come from the Fish wrapper, "
                                  "see the README. cachy-update opens a watch window and only its inner pacman "
-                                 "lights Loading. Watching is switched off while you are on battery."))
+                                 "lights Loading. Watching is switched off while you are on battery. Progress ignoring "
+                                 "matches app name/uri case-insensitively as a substring; e.g. haruna ignores both "
+                                 "Haruna notifications and application://org.kde.haruna.desktop taskbar progress."))
 
         self.body.addWidget(heading("Media"))
         self.body.addWidget(wrap_label("A player counts as Spotify when its MPRIS name contains:"))
