@@ -164,7 +164,7 @@ sed 's|^Exec=rgb-controller-gui$|Exec=rgb-controller-gui --tray|' rgb-controller
 3. **Configure in GUI**:
    - **Profiles** page: Map each situation to your OpenRGB profile names
    - **Priority** page: Drag to reorder triggers, uncheck to disable
-   - **Triggers** page: Configure loading/media detection details
+   - **Triggers** page: Configure loading/media detection details. The "Ignore progress from these apps" list matches app name/URI case-insensitively as a substring and covers both progress notifications and taskbar progress (e.g. Haruna's Unity LauncherEntry bar).
    - **Schedule** page: Add time windows (e.g., night mode)
    - **Timing** page: Adjust debounce, delays, timeouts
    - **Advanced** page: OpenRGB command, daemon control
@@ -201,7 +201,7 @@ watch_launcher = true
 watch_notifications = true
 watch_proc_pacman = true
 proc_scan_ms = 500
-ignore_notification_apps = ["Spotify"]
+ignore_notification_apps = ["Spotify", "haruna"]
 openrgb_cmd = ["openrgb", "--client", "localhost:6742"]
 ```
 

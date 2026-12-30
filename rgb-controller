@@ -99,7 +99,7 @@ MEDIA_OFF_DELAY_MS = 15000           # wait this long after non-Spotify media st
 WATCH_JOBVIEW = True                 # KDE job views (Dolphin copies, Discover, KIO...)
 WATCH_LAUNCHER = True                # taskbar progress (com.canonical.Unity.LauncherEntry: browsers, installers...)
 WATCH_NOTIFICATIONS = True           # notifications carrying a progress "value" hint
-IGNORE_NOTIFICATION_APPS = ()        # app_name values to ignore, e.g. ("Spotify",)
+IGNORE_NOTIFICATION_APPS = ()        # app_name/app_uri substrings to ignore (case-insensitive), covers progress notifications and taskbar progress, e.g. ("Spotify", "haruna")
 WATCH_PROC_PACMAN = True               # watch for the real pacman inside cachy-update (proc scan while a watch window is open)
 PROC_SCAN_MS = 500                     # /proc scan cadence (ms) while a watch window is open
 # ═════════════════════════════ END CONFIG ═════════════════════════════
@@ -1016,6 +1016,11 @@ class PowerProfileSource(Source):
         return {"mode": self.mode}
 
 
+def _ignored_app(value):
+    haystack = str(value or "").lower()
+    return bool(haystack) and any(str(i).lower() in haystack for i in IGNORE_NOTIFICATION_APPS)
+
+
 class LoadingSource(HoldSource):
     """Loading = any desktop progress bar OR any 'loading' hold (Fish wrapper for pacman/paru/...).
 
@@ -1449,10 +1454,12 @@ class LoadingSource(HoldSource):
             self._set_item(("job", path), sender, member.lower() != "terminate")
         elif kind == "launcher":
             _, sender, uri, visible = ev
+            if _ignored_app(uri):
+                return GLib.SOURCE_REMOVE
             self._set_item(("launcher", sender, uri), sender, visible)
         elif kind == "notify":
             _, sender, serial, app, replaces, value = ev
-            active = value is not None and 0 <= value < 100 and app not in IGNORE_NOTIFICATION_APPS
+            active = value is not None and 0 <= value < 100 and not _ignored_app(app)
             if replaces:
                 self._set_item(("notif", replaces), sender, active)
             elif active:
